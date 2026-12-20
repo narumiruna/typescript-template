@@ -54,3 +54,13 @@ When changesets reach `main`, [`.github/workflows/release.yml`](.github/workflow
 Release runs are serialized per branch and do not cancel an active release.
 
 Publishing uses npm trusted publishing. Configure the npm package's trusted publisher with this GitHub repository and the `release.yml` workflow. Also allow GitHub Actions to create pull requests in the repository's Actions settings.
+
+### Changelog credits
+
+During versioning, [the changelog generator](.github/scripts/changelog.mjs) looks up each changeset commit on GitHub.
+When it finds one unambiguous PR merged into the configured base branch, it links the PR and credits the GitHub authors and co-authors of non-merge commits, excluding bots.
+If the lookup fails or no token is available, it links the commit instead.
+
+The release workflow passes the repository's `PAT_TOKEN` secret to Changesets, which exposes it as `GITHUB_TOKEN` during versioning.
+For local lookups, set `GITHUB_TOKEN` with read access to repository contents and pull requests.
+The generator uses `GITHUB_REPOSITORY` (`owner/repo`) or the GitHub repository URL in `package.json`.
