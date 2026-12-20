@@ -61,25 +61,24 @@ async function sourcePull(source) {
   }
 }
 
-// Changesets requests lines for all packages together. Share lookups across package summaries.
-const lookups = new Map()
+const commitsPerBatch = 10
+const lookupsByCommit = new Map()
 const pending = []
 
 function lookup(commit) {
   if (!process.env.GITHUB_TOKEN || !/^[a-f0-9]{40}$/u.test(commit)) return
-  if (!lookups.has(commit)) {
-    lookups.set(commit, Promise.withResolvers())
+  if (!lookupsByCommit.has(commit)) {
+    lookupsByCommit.set(commit, Promise.withResolvers())
     pending.push(commit)
     if (pending.length === 1) queueMicrotask(loadPending)
   }
-  return lookups.get(commit).promise
+  return lookupsByCommit.get(commit).promise
 }
 
 async function loadPending() {
   const commits = pending.splice(0)
   while (commits.length) {
-    // Bound the nested PR, commit and author connections under GitHub's GraphQL node limit.
-    const batch = commits.splice(0, 10)
+    const batch = commits.splice(0, commitsPerBatch)
     const fields = batch.map(
       (sha) => `c${sha}: object(oid: "${sha}") {
         ... on Commit {
@@ -92,7 +91,7 @@ async function loadPending() {
     )
     const data = await query(fields.join("\n")).catch(warnLookupFailure)
     for (const sha of batch) {
-      lookups.get(sha).resolve(sourcePull(data?.[`c${sha}`]).catch(warnLookupFailure))
+      lookupsByCommit.get(sha).resolve(sourcePull(data?.[`c${sha}`]).catch(warnLookupFailure))
     }
   }
 }
