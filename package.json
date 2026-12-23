@@ -1,15 +1,14 @@
 {
-  "name": "typescript-template",
-  "version": "0.0.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/narumiruna/typescript-template.git"
-  },
+  "name": "typescript-template-root",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "build": "npm run build --workspaces",
+    "start": "npm start --workspace packages/template",
     "check": "biome ci .",
-    "test": "vitest run",
+    "test": "npm test --workspaces",
     "ci": "npm run check && npm test && npm run build",
     "changeset": "changeset",
     "release": "npm run build && changeset publish"
