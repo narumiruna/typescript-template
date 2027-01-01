@@ -1,23 +1,25 @@
 {
   "name": "typescript-template-root",
   "private": true,
+  "packageManager": "bun@1.4.4",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
-    "start": "npm start --workspace packages/template",
+    "build": "bun run --workspaces build",
+    "start": "bun run --cwd packages/template start",
     "check": "biome ci .",
-    "test": "npm test --workspaces",
-    "ci": "npm run check && npm test && npm run build",
+    "test": "bun run --workspaces test",
+    "ci": "bun run check && bun run test && bun run build",
     "changeset": "changeset",
-    "release": "npm run build && changeset publish"
+    "version-packages": "changeset version && bun install --lockfile-only",
+    "release": "bun run build && changeset publish"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "@types/bun": "1.4.4",
+    "typescript": "^7.1.2"
   }
 }

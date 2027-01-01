@@ -26,13 +26,17 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Changesets uses the npm CLI for trusted publishing.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
           registry-url: "https://registry.npmjs.org"
-          cache: npm
-      - run: npm ci
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
+      - run: bun install --frozen-lockfile
       - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2
         with:
           github-token: ${{ secrets.PAT_TOKEN }}
-          publish-script: npm run release
+          version-script: bun run version-packages
+          publish-script: bun run release
