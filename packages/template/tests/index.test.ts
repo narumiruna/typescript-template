@@ -1,12 +1,10 @@
-import { afterEach, expect, test, vi } from "vitest"
+/// <reference types="bun" />
+
+import { expect, spyOn, test } from "bun:test"
 import { main } from "../src/index"
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 test('prints "Hello, world!"', () => {
-  const log = vi.spyOn(console, "log").mockImplementation(() => undefined)
+  using log = spyOn(console, "log").mockImplementation(() => undefined)
 
   main()
 

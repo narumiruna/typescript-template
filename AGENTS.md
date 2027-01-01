@@ -2,7 +2,7 @@
 
 ## Changelog
 
-- Use `npm run changeset` to add a changelog entry in `.changeset/` for each
+- Use `bun run changeset` to add a changelog entry in `.changeset/` for each
   releasable change instead of editing `CHANGELOG.md` by hand.
 - Include the affected package, the appropriate version bump (`patch`,
   `minor`, or `major`), and a summary of what changed for users.
@@ -12,5 +12,5 @@
 For example, to record a bug fix without opening a prompt:
 
 ```sh
-npm run changeset -- --patch typescript-template -m "Fix incorrect output for zero."
+bun run changeset --patch typescript-template -m "Fix incorrect output for zero."
 ```

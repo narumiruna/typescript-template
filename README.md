@@ -1,46 +1,46 @@
 # TypeScript Monorepo Template
 
-This repository uses npm workspaces. The private root manages shared tools and a single `package-lock.json`. Each package under `packages/*` has its own source, tests, and build output.
+This repository uses Bun workspaces. The private root manages shared tools and a single `bun.lock`. Each package under `packages/*` has its own source, tests, and build output.
 
 ## Human workflow
 
-Install [prek](https://prek.j178.dev/installation/), then install dependencies and enable the Git hooks. prek manages the Biome and zizmor hook environments:
+Install [Bun](https://bun.com/docs/installation) and [prek](https://prek.j178.dev/installation/). Use the Bun version in the `packageManager` field of `package.json`. Then install dependencies and enable the Biome and zizmor hooks:
 
 ```sh
-npm install
+bun install
 prek install
-npm run build
-npm start
+bun run build
+bun run start
 ```
 
 For an existing Husky checkout, run `git config --local --unset core.hooksPath` before `prek install`.
 
 ## Workspaces
 
-Run commands from the repository root. `npm run build` and `npm test` run in every workspace. After building, `npm start` runs [`packages/template`](packages/template) and prints `Hello, world!`.
+Run commands from the repository root. `bun run build` and `bun run test` run the corresponding script in every workspace. After building, `bun run start` runs [`packages/template`](packages/template) and prints `Hello, world!`.
 
 To build or test just the template:
 
 ```sh
-npm run build --workspace packages/template
-npm test --workspace packages/template
+bun run --cwd packages/template build
+bun run --cwd packages/template test
 ```
 
 To add a package:
 
 1. Copy `package.json`, `tsconfig.json`, `src/`, and `tests/` from `packages/template/` into a new directory under `packages/`.
 2. Give the package a unique `name` and set `repository.directory` to its path from the repository root.
-3. Run `npm install` at the root and commit the updated `package-lock.json`.
+3. Run `bun install` at the root and commit the updated `bun.lock`.
 
-Each package extends [`tsconfig.base.json`](tsconfig.base.json) and compiles its own `src/` into `dist/`.
+Each package inherits Bun types from [`tsconfig.base.json`](tsconfig.base.json) and compiles its own `src/` into `dist/`.
 
 ## Automation
 
 ```sh
-npm run ci
+bun run ci
 ```
 
-GitHub Actions runs this command after `npm ci`. It checks the repository with Biome, then tests and builds all workspaces.
+GitHub Actions runs this command after `bun install --frozen-lockfile`. It checks the repository with Biome, runs tests with Bun, and builds all workspaces with TypeScript.
 
 [`prek.toml`](prek.toml) uses the official [Biome hooks](https://github.com/biomejs/pre-commit) to format, organize imports, lint, and apply safe fixes to staged files before each commit. It also uses the official [zizmor hook](https://github.com/zizmorcore/zizmor-pre-commit) with `--pedantic` to audit supported staged YAML files. If a hook changes files, review and stage the changes before retrying the commit.
 
@@ -50,7 +50,7 @@ Run all hooks manually:
 prek run --all-files
 ```
 
-Keep the Biome hook revision aligned with `@biomejs/biome` in `package.json` and the schema version in `biome.json`. When updating Biome, migrate its configuration with `npm exec -- biome migrate --write`.
+Keep the Biome hook revision aligned with `@biomejs/biome` in `package.json` and the schema version in `biome.json`. When updating Biome, migrate its configuration with `bun run biome migrate --write`.
 
 GitHub Actions use commit-pinned actions and job-scoped permissions. CI cancels superseded runs. Dependabot waits at least seven days before proposing new dependency versions; security updates are not delayed.
 
@@ -69,14 +69,14 @@ Before publishing, update `name`, `repository.url`, and `repository.directory` i
 Create and commit a changeset with each releasable change:
 
 ```sh
-npm run changeset
+bun run changeset
 ```
 
 When changesets reach `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) opens or updates a version pull request. Merging that pull request publishes the updated public packages and creates Git tags and GitHub releases.
 
 Release runs are serialized per branch and do not cancel an active release.
 
-Publishing uses npm trusted publishing. Configure each public package's trusted publisher with this GitHub repository and the `release.yml` workflow. Also allow GitHub Actions to create pull requests in the repository's Actions settings.
+Changesets uses the npm CLI for trusted publishing. Configure each public package's trusted publisher with this GitHub repository and the `release.yml` workflow. Also allow GitHub Actions to create pull requests in the repository's Actions settings.
 
 ### GitHub changelog
 
@@ -84,4 +84,4 @@ Publishing uses npm trusted publishing. Configure each public package's trusted 
 GitHub Actions supplies `GITHUB_REPOSITORY` automatically.
 Configure the repository's `PAT_TOKEN` secret for the release workflow, which passes it to Changesets as `GITHUB_TOKEN`.
 
-To run `npm run changeset -- version` locally, set `GITHUB_REPOSITORY` to `owner/repo` and provide `GITHUB_TOKEN` with access to that repository.
+To update package versions, changelogs, and `bun.lock` locally with `bun run version-packages`, set `GITHUB_REPOSITORY` to `owner/repo` and provide `GITHUB_TOKEN` with access to that repository.
